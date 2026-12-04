@@ -445,3 +445,18 @@ WithComplexGroupedList.args = {
   list: complexList,
   isGroupedList: true,
 };
+
+export const WithButtonTrigger: StoryFn<DropdownProps> = (args) => (
+  <Dropdown {...args}>
+    {({ isOpen }): JSX.Element => (
+      <Button color="secondary" aria-label="Sort by Name" aria-expanded={isOpen}>
+        Name
+      </Button>
+    )}
+  </Dropdown>
+);
+
+WithButtonTrigger.args = {
+  list: smallDropdownList,
+  isSearchable: false,
+};

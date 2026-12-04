@@ -16,9 +16,18 @@ export type DropdownItem = {
   divider?: boolean;
 };
 
-export type DropdownProps = HTMLAttributes<HTMLDivElement> & {
+export type DropdownTriggerState = {
+  isOpen: boolean;
+};
+
+export type DropdownProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   list: DropdownItem[];
-  children: ReactNode;
+  /**
+   * The trigger. Pass a function to render your own `<button>` as the trigger: it receives
+   * `{ isOpen }` (e.g. for `aria-expanded`) and the wrapper stops being focusable, so the
+   * button is the only tab stop and opens the list with Enter or Space.
+   */
+  children: ReactNode | ((state: DropdownTriggerState) => ReactNode);
   placement?: PlacementOptions;
   isSearchable?: boolean;
   textSize?: TypographyLevels;

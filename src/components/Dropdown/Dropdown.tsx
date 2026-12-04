@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
   KeyboardEvent,
+  MouseEvent,
 } from "react";
 import classNames from "classnames";
 import { SerializedStyles } from "@emotion/react";
@@ -60,6 +61,8 @@ const Dropdown: FC<DropdownProps> = ({
   isGroupedList = false,
   ...rest
 }) => {
+  const hasButtonTrigger = typeof children === "function";
+
   const optionsList = useMemo(
     () => (isGroupedList ? buildGroupedDropdownMenu(list) : list),
     [list, isGroupedList],
@@ -238,8 +241,11 @@ const Dropdown: FC<DropdownProps> = ({
 
   // List toggle element methods
 
-  const toggleList = (): void => {
-    if (disabled || hover) return;
+  const toggleList = (e: MouseEvent<HTMLDivElement>): void => {
+    // A keyboard-activated button fires a click with `detail === 0`. Let it toggle hover
+    // dropdowns too, so keyboard users can open them; mouse clicks keep ignoring hover ones.
+    const isKeyboardClick = hasButtonTrigger && e.detail === 0;
+    if (disabled || (hover && !isKeyboardClick)) return;
 
     // We want to reset the dropdown list every time it opens
     if (!isListOpen) {
@@ -323,8 +329,9 @@ const Dropdown: FC<DropdownProps> = ({
       }
       className="dropdown"
       ref={wrapperRef}
-      tabIndex={0}
-      onKeyDown={handleOnKeyDown}
+      // With a button trigger, the button is the tab stop and handles Enter natively
+      tabIndex={hasButtonTrigger ? undefined : 0}
+      onKeyDown={hasButtonTrigger ? undefined : handleOnKeyDown}
       onMouseOver={handleOnMouseOver}
       onMouseLeave={handleOnMouseLeave}
       {...rest}
@@ -334,7 +341,7 @@ const Dropdown: FC<DropdownProps> = ({
         ref={dropdownButtonRef}
         onClick={toggleList}
       >
-        {children}
+        {typeof children === "function" ? children({ isOpen: isListOpen }) : children}
       </div>
 
       {isListOpen && (

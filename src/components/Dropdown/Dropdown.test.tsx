@@ -1,8 +1,9 @@
 import React from "react";
+import userEvent from "@testing-library/user-event";
 import Button from "../Button/Button";
 import Dropdown from "./Dropdown";
-import { DropdownItem } from "./types";
-import { fireEvent, render, screen, waitFor } from "@test-utils/render";
+import { DropdownItem, DropdownProps } from "./types";
+import { fireEvent, render, RenderResult, screen, waitFor } from "@test-utils/render";
 
 describe("<Dropdown />", () => {
   window.HTMLElement.prototype.scrollIntoView = jest.fn();
@@ -310,6 +311,114 @@ describe("Grouped List functionality", () => {
 
     const dividerElements = container.querySelectorAll(".divider");
     expect(dividerElements.length).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("<Dropdown /> with a button trigger", () => {
+  const renderWithButtonTrigger = (props: Partial<DropdownProps> = {}): RenderResult =>
+    render(
+      <Dropdown list={mockList} {...props}>
+        {({ isOpen }): JSX.Element => (
+          <Button aria-label="Sort by Name" aria-expanded={isOpen}>
+            Name
+          </Button>
+        )}
+      </Dropdown>,
+    );
+
+  const getTrigger = (): HTMLElement => screen.getByRole("button", { name: "Sort by Name" });
+
+  it("makes the button the first tab stop", async () => {
+    renderWithButtonTrigger();
+
+    await userEvent.tab();
+
+    expect(getTrigger()).toHaveFocus();
+  });
+
+  it("passes the closed state to the trigger", () => {
+    renderWithButtonTrigger();
+
+    expect(getTrigger()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("opens the list with Enter", async () => {
+    renderWithButtonTrigger();
+
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+
+    expect(screen.getByRole("list")).toBeInTheDocument();
+  });
+
+  it("opens the list with Space", async () => {
+    renderWithButtonTrigger();
+
+    await userEvent.tab();
+    await userEvent.keyboard(" ");
+
+    expect(screen.getByRole("list")).toBeInTheDocument();
+  });
+
+  it("passes the open state to the trigger", async () => {
+    renderWithButtonTrigger();
+
+    await userEvent.click(getTrigger());
+
+    expect(getTrigger()).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("renders the open list outside the trigger", async () => {
+    renderWithButtonTrigger();
+
+    await userEvent.click(getTrigger());
+
+    expect(getTrigger()).not.toContainElement(screen.getByRole("list"));
+  });
+
+  it("opens a hover dropdown with Enter", async () => {
+    renderWithButtonTrigger({ hover: true });
+
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+
+    expect(screen.getByRole("list")).toBeInTheDocument();
+  });
+
+  it("does not open the list with Enter when disabled", async () => {
+    renderWithButtonTrigger({ disabled: true });
+
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+});
+
+describe("<Dropdown /> with plain children", () => {
+  it("keeps the wrapper as the first tab stop", async () => {
+    const { container } = render(
+      <Dropdown list={mockList}>
+        <Button as="div">Name</Button>
+      </Dropdown>,
+    );
+
+    await userEvent.tab();
+
+    expect(container.querySelector(".dropdown")).toHaveFocus();
+  });
+
+  it("keeps a hover dropdown open when its trigger is clicked", async () => {
+    render(
+      <Dropdown list={mockList} hover>
+        <Button as="div">Name</Button>
+      </Dropdown>,
+    );
+
+    await userEvent.hover(screen.getByText("Name"));
+    await userEvent.click(screen.getByText("Name"));
+
+    expect(screen.getByRole("list")).toBeInTheDocument();
   });
 });
 

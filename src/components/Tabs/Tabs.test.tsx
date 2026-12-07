@@ -229,6 +229,34 @@ describe("<Tabs/>", () => {
     });
   });
 
+  it("keeps focus inside the active tab's content when the parent re-renders", () => {
+    const [tab1, tab2] = createTabs();
+    const renderTabs = (status: string) => (
+      <Tabs
+        selectedTab={1}
+        tabs={[tab1, { ...tab2, content: <input aria-label="field" data-status={status} /> }]}
+      />
+    );
+
+    const { rerender } = render(renderTabs("valid"));
+    const input = screen.getByLabelText("field");
+    input.focus();
+
+    rerender(renderTabs("error"));
+
+    expect(input).toHaveFocus();
+  });
+
+  it("moves focus to the newly selected tab with ArrowRight", () => {
+    const [tab1, tab2] = createTabs();
+
+    render(<Tabs tabs={[tab1, tab2]} />);
+
+    fireEvent.keyDown(screen.getByText(tab1.title), { key: "ArrowRight" });
+
+    expect(screen.getByText(tab2.title)).toHaveFocus();
+  });
+
   it("moves to the next rendered tab with ArrowRight, skipping tabs without content", () => {
     const [tab1, tab2, tab3] = createTabs();
     // The middle tab has no content, so only tabs 1 and 3 are rendered (indices 0 and 1).

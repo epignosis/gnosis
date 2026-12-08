@@ -247,6 +247,14 @@ describe("<Tabs/>", () => {
     expect(input).toHaveFocus();
   });
 
+  it("does not move focus on mount when the first tab is active", () => {
+    const [tab1, tab2] = createTabs();
+
+    render(<Tabs tabs={[tab1, tab2]} />);
+
+    expect(document.body).toHaveFocus();
+  });
+
   it("moves focus to the newly selected tab with ArrowRight", () => {
     const [tab1, tab2] = createTabs();
 

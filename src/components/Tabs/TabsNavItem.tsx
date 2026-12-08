@@ -1,4 +1,4 @@
-import React, { FC } from "react";
+import React, { FC, useEffect, useRef } from "react";
 import { SerializedStyles } from "@emotion/react";
 import classNames from "classnames";
 import { tabNavItem } from "./styles";
@@ -20,6 +20,16 @@ const TabsNavItem: FC<TabsNavItemProps> = ({
   onSelectTab,
   onKeyDown,
 }) => {
+  const tabRef = useRef<HTMLDivElement>(null);
+
+  // Move focus to a tab only when it becomes active (e.g. arrow-key navigation). Running this on
+  // every render would pull focus away from inputs inside the tab panel whenever the parent re-renders.
+  useEffect(() => {
+    if (isActive && index !== 0) {
+      tabRef.current?.focus({ preventScroll: true });
+    }
+  }, [isActive, index]);
+
   const HtmlClasses = classNames({
     "tab-link": true,
     selected: isActive,
@@ -41,11 +51,7 @@ const TabsNavItem: FC<TabsNavItemProps> = ({
       className={HtmlClasses}
       onClick={onClick}
       onKeyDown={(e) => onKeyDown(e, index)}
-      ref={(el) => {
-        if (isActive && index !== 0 && el) {
-          el.focus({ preventScroll: true });
-        }
-      }}
+      ref={tabRef}
     >
       {title}
     </div>

@@ -3,7 +3,7 @@
 exports[`<Table> matches snapshot 1`] = `
 <div>
   <div
-    class="css-w0ihqv-tableDesktopStyles-tableDesktopStyles-tableMobileStyles-tableMobileStyles-tableContainer-tableContainer"
+    class="css-k9srsc-tableDesktopStyles-tableDesktopStyles-tableMobileStyles-tableMobileStyles-tableContainer-tableContainer"
     data-testid="table-1"
   >
     <table
@@ -195,4 +195,133 @@ exports[`<Table> matches snapshot 1`] = `
     </table>
   </div>
 </div>
+`;
+
+exports[`<Table> sortable headers matches snapshot 1`] = `
+<thead>
+  <tr
+    class=""
+  >
+    <th
+      aria-sort="ascending"
+      class="header-cell header1 primary-header"
+      data-testid="header1-column"
+      style="width: auto;"
+    >
+      <button
+        class="sorting-button"
+        type="button"
+      >
+        <span>
+          Header1
+        </span>
+        <span
+          aria-hidden="true"
+          class="sorting-icon is-default-sort"
+          data-testid="header1-sorting"
+        >
+          <svg-file-stub
+            height="20"
+          />
+        </span>
+      </button>
+    </th>
+    <th
+      aria-sort="none"
+      class="header-cell header2"
+      data-testid="header2-column"
+      style="width: auto;"
+    >
+      <button
+        class="sorting-button"
+        type="button"
+      >
+        <span>
+          Header2
+        </span>
+        <span
+          aria-hidden="true"
+          class="sorting-icon"
+          data-testid="header2-sorting"
+        >
+          <svg-file-stub
+            height="20"
+          />
+        </span>
+      </button>
+    </th>
+    <th
+      aria-sort="none"
+      class="header-cell header3"
+      data-testid="header3-column"
+      style="width: auto;"
+    >
+      <button
+        class="sorting-button"
+        type="button"
+      >
+        <span>
+          Header3
+        </span>
+        <span
+          aria-hidden="true"
+          class="sorting-icon"
+          data-testid="header3-sorting"
+        >
+          <svg-file-stub
+            height="20"
+          />
+        </span>
+      </button>
+    </th>
+    <th
+      aria-sort="none"
+      class="header-cell header4"
+      data-testid="header4-column"
+      style="width: auto;"
+    >
+      <button
+        class="sorting-button"
+        type="button"
+      >
+        <span>
+          Header4
+        </span>
+        <span
+          aria-hidden="true"
+          class="sorting-icon"
+          data-testid="header4-sorting"
+        >
+          <svg-file-stub
+            height="20"
+          />
+        </span>
+      </button>
+    </th>
+    <th
+      aria-sort="none"
+      class="header-cell header5"
+      data-testid="header5-column"
+      style="width: auto;"
+    >
+      <button
+        class="sorting-button"
+        type="button"
+      >
+        <span>
+          Header5
+        </span>
+        <span
+          aria-hidden="true"
+          class="sorting-icon"
+          data-testid="header5-sorting"
+        >
+          <svg-file-stub
+            height="20"
+          />
+        </span>
+      </button>
+    </th>
+  </tr>
+</thead>
 `;

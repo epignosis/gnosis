@@ -98,6 +98,16 @@ const Header: FC<ChildrenProps> = ({
     }
   };
 
+  const getAriaSort = (
+    accessor: string,
+    sortableHeader: boolean,
+  ): "ascending" | "descending" | "none" | undefined => {
+    if (!hasSorting || !sortableHeader) return undefined;
+    if (sorting?.column !== accessor) return "none";
+
+    return sorting.isDescending ? "descending" : "ascending";
+  };
+
   return (
     <thead>
       <tr className={rowClassnames(isSelectAllChecked, allRowsSelected, autohide)}>
@@ -135,24 +145,30 @@ const Header: FC<ChildrenProps> = ({
                   hidden: !sortableHeader,
                   "primary-header": accessor === defaultAccessor,
                 })}
-                onClick={(): void => {
-                  if (!disabled && sortableHeader) {
-                    handleSortingChange(accessor, sortOrder);
-                  }
-                }}
+                aria-sort={getAriaSort(accessor, sortableHeader)}
               >
-                <span>{typeof cell === "string" ? cell : cell({ accessor, cell })}</span>
-                {hasSorting && sortableHeader && (
-                  <span
-                    className={sortingIconClassNames(accessor === sorting?.column)}
-                    data-testid={`${accessor}-sorting`}
+                {hasSorting && sortableHeader ? (
+                  <button
+                    type="button"
+                    className="sorting-button"
+                    disabled={disabled}
+                    onClick={(): void => handleSortingChange(accessor, sortOrder)}
                   >
-                    {columnsSorting[accessor]?.isDescending ? (
-                      <IconChevronDownSVG height={20} />
-                    ) : (
-                      <IconChevronUpSVG height={20} />
-                    )}
-                  </span>
+                    <span>{typeof cell === "string" ? cell : cell({ accessor, cell })}</span>
+                    <span
+                      className={sortingIconClassNames(accessor === sorting?.column)}
+                      data-testid={`${accessor}-sorting`}
+                      aria-hidden="true"
+                    >
+                      {columnsSorting[accessor]?.isDescending ? (
+                        <IconChevronDownSVG height={20} />
+                      ) : (
+                        <IconChevronUpSVG height={20} />
+                      )}
+                    </span>
+                  </button>
+                ) : (
+                  <span>{typeof cell === "string" ? cell : cell({ accessor, cell })}</span>
                 )}
               </Cell>
             ),

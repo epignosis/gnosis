@@ -37,9 +37,51 @@ const tableDesktopStyles = ({ table }: Theme): SerializedStyles => css`
             position: relative;
             cursor: pointer;
 
-            &:hover {
+            &:hover,
+            &:focus-within {
               .sorting-icon {
                 visibility: visible !important;
+              }
+            }
+
+            .sorting-button {
+              display: inline-flex;
+              align-items: center;
+              padding: 0;
+              margin: 0;
+              border: none;
+              background: none;
+              font: inherit;
+              color: inherit;
+              text-align: inherit;
+              white-space: inherit;
+              cursor: pointer;
+
+              /* Keep the chevron in flow so the focus outline wraps label + icon */
+              .sorting-icon {
+                display: inline-flex;
+
+                svg {
+                  position: static;
+                  transform: none;
+                }
+              }
+
+              /* Stretch the click target over the whole header cell */
+              &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+              }
+
+              &:focus-visible {
+                outline: 2px solid ${table.focusOutlineColor};
+                outline-offset: 2px;
+                border-radius: 2px;
+              }
+
+              &:disabled {
+                cursor: default;
               }
             }
 

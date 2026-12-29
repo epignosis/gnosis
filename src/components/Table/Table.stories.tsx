@@ -116,6 +116,30 @@ WithSorting.args = {
   onSortingChanged: (sorting: Sorting) => console.log(sorting),
 };
 
+export const WithSortableAndNonSortableHeaders = Template.bind({});
+
+WithSortableAndNonSortableHeaders.args = {
+  columns: [
+    { accessor: "id", cell: "Code (sortable)", classNames: ["id"], sortOrder: "asc" },
+    {
+      accessor: "description",
+      cell: "Description (not sortable)",
+      classNames: ["description"],
+      sortableHeader: false,
+    },
+    { accessor: "name", cell: "Name (sortable)", classNames: ["name"], sortOrder: "asc" },
+    {
+      accessor: "category",
+      cell: "Category (not sortable)",
+      classNames: ["category"],
+      sortableHeader: false,
+    },
+    { accessor: "date", cell: "Date (sortable)", classNames: ["date"], sortOrder: "desc" },
+  ],
+  sorting: { column: "id", isDescending: false },
+  onSortingChanged: (sorting: Sorting) => console.log(sorting),
+};
+
 export const WithRowSelection = Template.bind({});
 
 WithRowSelection.args = {

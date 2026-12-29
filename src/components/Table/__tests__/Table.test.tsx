@@ -167,6 +167,84 @@ describe("<Table>", () => {
     expect(container).toMatchSnapshot();
   });
 
+  describe("sortable headers", () => {
+    const SORTING = { column: "header1", isDescending: false };
+
+    it("matches snapshot", () => {
+      const { container } = renderTable({ id: "table-sorted", sorting: SORTING });
+
+      expect(container.querySelector("thead")).toMatchSnapshot();
+    });
+
+    it("renders a sort button inside each sortable header", () => {
+      renderTable({ sorting: SORTING });
+
+      expect(screen.getByRole("button", { name: "Header1" })).toBeInTheDocument();
+      expect(screen.getByTestId("header1-sorting")).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("renders plain text without a button for non-sortable headers", () => {
+      renderTable({
+        sorting: SORTING,
+        columns: [...COLUMNS.slice(0, 4), { ...COLUMNS[4], sortableHeader: false }],
+      });
+
+      expect(screen.queryByRole("button", { name: "Header5" })).not.toBeInTheDocument();
+      expect(screen.getByTestId("header5-column")).not.toHaveAttribute("aria-sort");
+    });
+
+    it("does not render sort buttons without sorting", () => {
+      renderTable();
+
+      expect(screen.queryByRole("button", { name: "Header1" })).not.toBeInTheDocument();
+      expect(screen.getByTestId("header1-column")).not.toHaveAttribute("aria-sort");
+    });
+
+    it("reflects the sorting state with aria-sort", () => {
+      renderTable({ sorting: SORTING });
+
+      expect(screen.getByTestId("header1-column")).toHaveAttribute("aria-sort", "ascending");
+      expect(screen.getByTestId("header2-column")).toHaveAttribute("aria-sort", "none");
+    });
+
+    it("reaches the sort button with Tab", async () => {
+      renderTable({ sorting: SORTING });
+
+      await userEvent.tab();
+
+      expect(screen.getByRole("button", { name: "Header1" })).toHaveFocus();
+    });
+
+    it("toggles the sort order with Enter", async () => {
+      const onSortingChanged = jest.fn();
+      renderTable({ sorting: SORTING, onSortingChanged });
+
+      screen.getByRole("button", { name: "Header1" }).focus();
+      await userEvent.keyboard("{Enter}");
+
+      expect(onSortingChanged).toHaveBeenCalledWith({ column: "header1", isDescending: true });
+      expect(screen.getByTestId("header1-column")).toHaveAttribute("aria-sort", "descending");
+    });
+
+    it("sorts a different column with Space", async () => {
+      const onSortingChanged = jest.fn();
+      renderTable({ sorting: SORTING, onSortingChanged });
+
+      screen.getByRole("button", { name: "Header2" }).focus();
+      await userEvent.keyboard(" ");
+
+      expect(onSortingChanged).toHaveBeenCalledWith({ column: "header2", isDescending: false });
+      expect(screen.getByTestId("header2-column")).toHaveAttribute("aria-sort", "ascending");
+      expect(screen.getByTestId("header1-column")).toHaveAttribute("aria-sort", "none");
+    });
+
+    it("disables the sort buttons when the table is disabled", () => {
+      renderTable({ sorting: SORTING, disabled: true });
+
+      expect(screen.getByRole("button", { name: "Header1" })).toBeDisabled();
+    });
+  });
+
   it("renders the mobile primary value", () => {
     setupMobileTable();
 
